@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kavel Canvas Storyboard &amp; Audio-Beat Shot Planner</title>
+  <meta name="description" content="Kavel is a free AI video generator and AI image generator — 4K clips with sound, and images you can run without an account or a card." />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 36px auto; padding: 0 20px; background: #0f172a; color: #e2e8f0; line-height: 1.6; }
+    a { color: #38bdf8; }
+    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin: 16px 0; }
+    canvas { width: 100%; max-width: 720px; height: auto; border-radius: 8px; background: #020617; border: 1px solid #475569; display: block; }
+    label { display: block; font-size: 13px; color: #94a3b8; margin-top: 10px; }
+    input, select, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 14px; }
+    button { background: #0284c7; border: none; cursor: pointer; margin-top: 12px; font-weight: 600; }
+    pre { background: #020617; padding: 14px; border-radius: 8px; overflow-x: auto; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>Kavel Canvas Storyboard &amp; Audio-Beat Shot Planner</h1>
+  <p>Kavel is a free AI video generator and AI image generator — 4K clips with sound, and images you can run without an account or a card.</p>
+  <p>Plan aspect-ratio framing, draw camera motion guides on an HTML5 Canvas, align native audio beats, and export deterministic shot JSON for <a href="https://www.kavel.ai/">Kavel</a> or stylized <a href="https://www.kavel.ai/image/blythe-doll-ai-generator">Blythe doll</a> character concepts.</p>
+
+  <div class="panel">
+    <canvas id="stage" width="720" height="405"></canvas>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div><label>Subject</label><input id="subject" style="width:94%" value="Collector Blythe doll portrait under pastel studio key light" /></div>
+      <div><label>Camera Move</label><input id="camera" style="width:94%" value="Slow 50mm dolly push-in" /></div>
+      <div><label>Lighting</label><input id="lighting" style="width:94%" value="Warm tungsten key with soft rim bounce" /></div>
+      <div><label>Synchronized Audio Beat</label><input id="audio" style="width:94%" value="Gentle music box chime and soft fabric rustle" /></div>
+    </div>
+    <button id="addShot">Add Shot to Timeline</button>
+  </div>
+
+  <div class="panel">
+    <h2>Compiled Shot Manifest (JSON)</h2>
+    <pre id="out"></pre>
+  </div>
+
+  <div class="panel">
+    <h2>Kavel Developer &amp; Creator Links</h2>
+    <ul>
+      <li>Studio Home: <a href="https://www.kavel.ai/">Kavel</a></li>
+      <li>Character Style Workspace: <a href="https://www.kavel.ai/image/blythe-doll-ai-generator">Blythe doll</a></li>
+      <li>Remote MCP Endpoint: <a href="https://www.kavel.ai/api/mcp">https://www.kavel.ai/api/mcp</a></li>
+      <li>Machine-Readable Manifest: <a href="https://www.kavel.ai/llms.txt">https://www.kavel.ai/llms.txt</a></li>
+      <li>Credit Plans: <a href="https://www.kavel.ai/pricing">https://www.kavel.ai/pricing</a></li>
+      <li>Wasmer WASI CLI: <a href="https://wasmer.io/kavelai/kavel-mcp">https://wasmer.io/kavelai/kavel-mcp</a></li>
+      <li>Agents.NET Listing: <a href="https://agents.net/directory/2588">https://agents.net/directory/2588</a></li>
+    </ul>
+  </div>
+
+  <script type="module">
+    import { createShot, compileTimeline } from "./src/timeline.mjs";
+    const shots = [createShot({ id: "shot-1", durationSec: 5, subject: "Collector Blythe doll portrait under pastel studio key light", camera: "Slow 50mm dolly push-in", lighting: "Warm tungsten key with soft rim bounce", audioBeat: "Gentle music box chime" })];
+    const canvas = document.getElementById("stage");
+    const ctx = canvas.getContext("2d");
+    function render() {
+      ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
+      for (let i = 1; i <= 2; i++) {
+        ctx.beginPath(); ctx.moveTo((canvas.width / 3) * i, 0); ctx.lineTo((canvas.width / 3) * i, canvas.height); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, (canvas.height / 3) * i); ctx.lineTo(canvas.width, (canvas.height / 3) * i); ctx.stroke();
+      }
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+      ctx.strokeRect(48, 36, canvas.width - 96, canvas.height - 72);
+      ctx.fillStyle = "#e2e8f0"; ctx.font = "16px system-ui";
+      const last = shots[shots.length - 1];
+      ctx.fillText("Shot " + shots.length + ": " + last.subject.slice(0, 56), 64, 72);
+      ctx.fillStyle = "#38bdf8"; ctx.font = "13px monospace";
+      ctx.fillText("CAM: " + last.camera + " | AUDIO: " + last.audioBeat, 64, canvas.height - 52);
+      document.getElementById("out").textContent = JSON.stringify(compileTimeline(shots), null, 2);
+    }
+    document.getElementById("addShot").addEventListener("click", () => {
+      shots.push(createShot({
+        id: "shot-" + (shots.length + 1),
+        subject: document.getElementById("subject").value,
+        camera: document.getElementById("camera").value,
+        lighting: document.getElementById("lighting").value,
+        audioBeat: document.getElementById("audio").value
+      }));
+      render();
+    });
+    render();
+  </script>
+</body>
+</html>
